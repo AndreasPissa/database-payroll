@@ -1,0 +1,14 @@
+.qodo/
+.vscode/
+.idea/
+*.o
+*.out
+*.exe
+*.class
+build/
+dist/
+target/
+*.log
+node_modules/
+*.env
+*.DS_Store

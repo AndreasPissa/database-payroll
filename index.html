@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HY360 PROJECT</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>HY360 Payroll System</h1>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="showPage('departments')">Departments</button>
+            <button class="nav-btn" onclick="showPage('categories')">Salary Categories</button>
+            <button class="nav-btn" onclick="showPage('employees')">Employees</button>
+            <button class="nav-btn" onclick="showPage('payroll')">Payroll</button>
+            <button class="nav-btn" onclick="showPage('reports')">Reports</button>
+        </nav>
+
+        <div id="messages"></div>
+
+        <!-- Dashboard -->
+        <div id="dashboard-page" class="page active">
+            <div class="card">
+                <h3>Dashboard Statistics</h3>
+                <div id="dashboard-stats">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Departments -->
+        <div id="departments-page" class="page">
+            <div class="card">
+                <h3>Departments</h3>
+                <button class="btn btn-success" onclick="loadDepartments()">Refresh</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Employees</th>
+                        </tr>
+                    </thead>
+                    <tbody id="departments-list">
+                        <tr><td colspan="3">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Salary Categories -->
+        <div id="categories-page" class="page">
+            <div class="card">
+                <h3>Update Salaries (No Decrease Allowed!)</h3>
+                <p style="color: #856404; background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    
+                <strong>Assignment Rule:</strong> Salaries can only increase, never decrease!</p>
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Category ID:</label>
+                        <input type="number" id="update-cat-id" placeholder="1-9">
+                    </div>
+                    <div class="form-group">
+                        <label>New Base Salary:</label>
+                        <input type="number" id="update-base" placeholder="Must be >= current">
+                    </div>
+                    <div class="form-group">
+                        <label>New Research Bonus:</label>
+                        <input type="number" id="update-research" placeholder="Optional">
+                    </div>
+                    <div class="form-group">
+                        <label>New Library Bonus:</label>
+                        <input type="number" id="update-library" placeholder="Optional">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="updateSalaries()">Update Salaries</button>
+            </div>
+
+            <div class="card">
+                <h3>Salary Categories</h3>
+                <button class="btn btn-success" onclick="loadCategories()">Refresh</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Base Salary</th>
+                            <th>Yearly Increment %</th>
+                            <th>Research Bonus</th>
+                            <th>Library Bonus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categories-list">
+                        <tr><td colspan="6">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Employees -->
+        <div id="employees-page" class="page">
+            <div class="card">
+                <h3>Hire New Employee</h3>
+                <p style="color: #856404; background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    <strong>Assignment Rule:</strong> Hire date must be the <strong>1st day of the month</strong> (e.g. 2025-12-01)
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" id="hire-firstname" placeholder="e.g. Maria" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" id="hire-lastname" placeholder="e.g. Papadopoulou" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hire Date (1st of month):</label>
+                        <input type="date" id="hire-date" value="2025-12-01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Marital Status:</label>
+                        <select id="hire-marital">
+                            <option value="single">Single</option>
+                            <option value="married">Married</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Children Count:</label>
+                        <input type="number" id="hire-children" value="0" min="0" readonly>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Children Details:</label>
+                        <div id="children-container" style="border:1px dashed #ccc;padding:10px;border-radius:6px;">
+                            <div id="children-list"></div>
+                            <button type="button" class="btn" onclick="addChildRow()">+ Add Child</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="text" id="hire-phone" placeholder="e.g. 6912345678">
+                    </div>
+                    <div class="form-group">
+                        <label>Address:</label>
+                        <input type="text" id="hire-address" placeholder="e.g. Odos 123, Heraklion">
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Account:</label>
+                        <input type="text" id="hire-bank-account" placeholder="e.g. GR1234567890123456789012345" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Name:</label>
+                        <input type="text" id="hire-bank-name" placeholder="e.g. Alpha Bank" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department ID:</label>
+                        <input type="number" id="hire-dept" placeholder="1-5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category ID:</label>
+                        <input type="number" id="hire-category" placeholder="1-9" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Staff Type:</label>
+                        <select id="hire-staff">
+                            <option value="administrative">Administrative</option>
+                            <option value="teaching">Teaching</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Contract Type:</label>
+                        <select id="hire-contract">
+                            <option value="permanent">Permanent</option>
+                            <option value="contract">Contract</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="hireEmployee()">Hire Employee</button>
+            </div>
+
+            <div class="card">
+                <h3>Terminate Employee</h3>
+                <p style="color: #856404; background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    <strong>Assignment Rule:</strong> Termination date must be the <strong>last day of the month</strong> (e.g. 2025-12-31)
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Employee ID:</label>
+                        <input type="number" id="terminate-id" placeholder="e.g. 1">
+                    </div>
+                    <div class="form-group">
+                        <label>Termination Date (last of month):</label>
+                        <input type="date" id="terminate-date" value="2025-12-31">
+                    </div>
+                </div>
+                <button class="btn btn-danger" onclick="terminateEmployee()">Terminate Employee</button>
+            </div>
+
+            <div class="card">
+                <h3>Employees List</h3>
+                <button class="btn btn-success" onclick="loadEmployees()">Refresh</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Category</th>
+                            <th>Staff Type</th>
+                            <th>Contract Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-list">
+                        <tr><td colspan="7">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payroll -->
+        <div id="payroll-page" class="page">
+            <div class="card">
+                <h3>Generate Payroll</h3>
+                <p><strong>Calculates:</strong> Base Salary + Yearly Increment (15% × years) + Family Allowance (5% × (1 + children)) + Bonuses</p>
+                <div class="form-group">
+                    <label>Month:</label>
+                    <input type="number" id="payroll-month" min="1" max="12" placeholder="1-12">
+                </div>
+                <div class="form-group">
+                    <label>Year:</label>
+                    <input type="number" id="payroll-year" min="2020" max="2030" placeholder="2025">
+                </div>
+                <button class="btn btn-primary" onclick="generatePayroll()">Generate</button>
+            </div>
+
+            <div class="card">
+                <h3>Salary Breakdown Calculator</h3>
+                <p>See detailed breakdown: base + increment + family allowance + bonuses = total</p>
+                <div class="form-group">
+                    <label>Employee ID or Payroll Record ID:</label>
+                    <input type="number" id="calc-employee-id" placeholder="Enter ID (e.g. 1 for employee, 110 for payroll record)">
+                </div>
+                <button class="btn btn-primary" onclick="calculateSalaryBreakdown()">Calculate</button>
+                <div id="salary-breakdown" style="margin-top: 15px;"></div>
+            </div>
+
+            <div class="card">
+                <h3>Payroll Records</h3>
+                <button class="btn btn-success" onclick="loadPayrollRecords()">Refresh</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Employee</th>
+                            <th>Date Paid</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payroll-list">
+                        <tr><td colspan="4">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports -->
+        <div id="reports-page" class="page">
+            <div class="card">
+                <h3>Required Reports (Assignment Queries)</h3>
+                <button class="btn btn-primary" onclick="loadReport('payroll-by-category')">1. Payroll by Staff Category</button>
+                <button class="btn btn-primary" onclick="loadReport('salary-statistics')">2. Min/Max/Avg Salary by Category</button>
+                <button class="btn btn-primary" onclick="loadReport('salary-trends')">3. Salary Increases Over Time</button>
+                <button class="btn btn-primary" onclick="loadReport('query1')">4. Specific Employee Details</button>
+                <button class="btn btn-primary" onclick="loadReport('total-payroll-by-category')">5. Total Payroll by Category</button>
+            </div>
+
+            <div class="card">
+                <h3>Views (Bonus)</h3>
+                <p style="margin-bottom:8px;">BONUS</p>
+                <button class="btn btn-secondary" onclick="loadReport('view_employee_current_salary')">View: Current Employee Salary</button>
+                <button class="btn btn-secondary" onclick="loadReport('view_payroll_summary')">View: Payroll Summary</button>
+                <button class="btn btn-secondary" onclick="loadReport('view_active_contracts')">View: Active Contracts</button>
+            </div>
+
+          
+
+            <div class="card" id="report-results" style="display:none;">
+                <h3 id="report-title">Report Results</h3>
+                <div id="report-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contract modal -->
+    <div id="contract-modal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+        <div style="background:#fff; padding:20px; border-radius:8px; width:420px; box-shadow:0 6px 20px rgba(0,0,0,0.2);">
+            <h3>Add Contract</h3>
+            <div class="form-group">
+                <label>Employee ID</label>
+                <input type="number" id="contract-employee-id" readonly />
+            </div>
+            <div class="form-group">
+                <label>Start Date (1st day of month)</label>
+                <input type="date" id="contract-start" />
+            </div>
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="contract-end" />
+            </div>
+            <div class="form-group">
+                <label>Base Salary (€)</label>
+                <input type="number" id="contract-base" step="0.01" min="0" />
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn" onclick="closeContractModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitContractForm()">Create Contract</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <!-- Edit Employee modal -->
+    <div id="edit-modal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+        <div style="background:#fff; padding:20px; border-radius:8px; width:720px; max-height:90vh; overflow:auto; box-shadow:0 6px 20px rgba(0,0,0,0.2);">
+            <h3>Edit Employee</h3>
+            <input type="hidden" id="edit-employee-id" />
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input id="edit-firstname" />
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input id="edit-lastname" />
+                </div>
+                <div class="form-group">
+                    <label>Marital Status</label>
+                    <select id="edit-marital"><option value="single">Single</option><option value="married">Married</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Hire Date</label>
+                    <input type="date" id="edit-hiredate" />
+                </div>
+                <div class="form-group">
+                    <label>Staff Category</label>
+                    <select id="edit-staff"><option value="administrative">Administrative</option><option value="teaching">Teaching</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Contract Type</label>
+                    <select id="edit-contract"><option value="permanent">Permanent</option><option value="contract">Contract</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Department ID</label>
+                    <input type="number" id="edit-dept" />
+                </div>
+                <div class="form-group">
+                    <label>Category ID</label>
+                    <input type="number" id="edit-category" />
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input id="edit-phone" />
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input id="edit-address" />
+                </div>
+                <div class="form-group">
+                    <label>Bank Account</label>
+                    <input id="edit-bank-account" />
+                </div>
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input id="edit-bank-name" />
+                </div>
+                <div style="grid-column:1 / -1;">
+                    <label>Children Details</label>
+                    <div id="edit-children-container" style="border:1px dashed #ccc;padding:10px;border-radius:6px;">
+                        <div id="edit-children-list"></div>
+                        <button type="button" class="btn" onclick="addChildRowEdit()">+ Add Child</button>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitEditForm()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
